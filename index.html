@@ -51,7 +51,6 @@
       }
     }
 
-    /* Editor Panel */
     .editor {
       background: #131627;
       border: 1px solid #262b47;
@@ -89,7 +88,6 @@
       box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
     }
 
-    /* Live Preview Card */
     .preview-card {
       background: #181c30;
       border: 1px solid #31385c;
@@ -109,5 +107,135 @@
       color: #a855f7;
       font-size: 1rem;
       font-weight: 600;
-      margin
-      
+      margin-bottom: 12px;
+    }
+
+    .preview-bio {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-chip {
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #e9d5ff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      transition: transform 0.2s;
+    }
+
+    .skill-chip:hover {
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>PulseCV</h1>
+    <p>Type on the left. Watch your resume build live.</p>
+  </header>
+
+  <main class="app-container">
+    <section class="editor">
+      <div class="field">
+        <label for="inputName">Full Name</label>
+        <input type="text" id="inputName" placeholder="e.g. Rohan Sharma" />
+      </div>
+
+      <div class="field">
+        <label for="inputRole">Title / Role</label>
+        <input type="text" id="inputRole" placeholder="e.g. Student & Web Developer" />
+      </div>
+
+      <div class="field">
+        <label for="inputBio">Short Bio</label>
+        <textarea id="inputBio" rows="3" placeholder="Write 2–3 lines about yourself..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="inputSkills">Skills (comma separated)</label>
+        <input type="text" id="inputSkills" placeholder="e.g. HTML, CSS, JavaScript, Design" />
+      </div>
+    </section>
+
+    <section class="preview-card">
+      <h2 class="preview-name" id="previewName">Your Name</h2>
+      <p class="preview-role" id="previewRole">Your Role</p>
+      <p class="preview-bio" id="previewBio">Your short bio will appear here as you type.</p>
+      <div class="skills-wrap" id="previewSkills">
+        <span class="skill-chip">HTML</span>
+        <span class="skill-chip">CSS</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const inputName = document.getElementById('inputName');
+    const inputRole = document.getElementById('inputRole');
+    const inputBio = document.getElementById('inputBio');
+    const inputSkills = document.getElementById('inputSkills');
+
+    const previewName = document.getElementById('previewName');
+    const previewRole = document.getElementById('previewRole');
+    const previewBio = document.getElementById('previewBio');
+    const previewSkills = document.getElementById('previewSkills');
+
+    inputName.addEventListener('input', () => {
+      previewName.textContent = inputName.value.trim() || 'Your Name';
+    });
+
+    inputRole.addEventListener('input', () => {
+      previewRole.textContent = inputRole.value.trim() || 'Your Role';
+    });
+
+    inputBio.addEventListener('input', () => {
+      previewBio.textContent =
+        inputBio.value.trim() || 'Your short bio will appear here as you type.';
+    });
+
+    inputSkills.addEventListener('input', () => {
+      const raw = inputSkills.value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      previewSkills.innerHTML = '';
+
+      if (raw.length === 0) {
+        previewSkills.innerHTML =
+          '<span class="skill-chip">HTML</span><span class="skill-chip">CSS</span>';
+        return;
+      }
+
+      raw.forEach((skill, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'skill-chip';
+        chip.textContent = skill;
+        chip.style.animation = `fadeSlideIn 0.25s ease ${i * 0.04}s both`;
+        previewSkills.appendChild(chip);
+      });
+    });
+  </script>
+</body>
+</html>
