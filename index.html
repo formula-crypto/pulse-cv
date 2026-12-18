@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PulseCV — Interactive Resume Builder</title>
   <style>
+    :root {
+      --accent: #a855f7;
+      --accent-2: #6366f1;
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-border: rgba(168, 85, 247, 0.45);
+      --accent-glow: rgba(168, 85, 247, 0.28);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -25,8 +33,8 @@
     }
 
     header h1 {
-      font-size: 1.8rem;
-      background: linear-gradient(90deg, #a855f7, #6366f1);
+      font-size: 1.9rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -84,13 +92,61 @@
 
     .field input:focus,
     .field textarea:focus {
-      border-color: #8b5cf6;
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
+    /* Theme Color Switcher */
+    .theme-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .theme-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .theme-dot.active {
+      border-color: #ffffff;
+      transform: scale(1.12);
+    }
+
+    /* Print / Save Button */
+    .btn-print {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-print:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* Preview Card */
     .preview-card {
       background: #181c30;
       border: 1px solid #31385c;
+      border-top: 4px solid var(--accent);
       border-radius: 16px;
       padding: 24px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
@@ -104,7 +160,7 @@
     }
 
     .preview-role {
-      color: #a855f7;
+      color: var(--accent);
       font-size: 1rem;
       font-weight: 600;
       margin-bottom: 12px;
@@ -124,9 +180,9 @@
     }
 
     .skill-chip {
-      background: rgba(139, 92, 246, 0.18);
-      border: 1px solid rgba(139, 92, 246, 0.45);
-      color: #e9d5ff;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #f8fafc;
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -147,13 +203,50 @@
         transform: translateY(0);
       }
     }
+
+    /* Clean Print / PDF Mode */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111827;
+        padding: 0;
+      }
+
+      header,
+      .editor {
+        display: none;
+      }
+
+      .app-container {
+        display: block;
+      }
+
+      .preview-card {
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-top: 4px solid var(--accent);
+        box-shadow: none;
+      }
+
+      .preview-name {
+        color: #111827;
+      }
+
+      .preview-bio {
+        color: #374151;
+      }
+
+      .skill-chip {
+        color: #111827;
+      }
+    }
   </style>
 </head>
 <body>
 
   <header>
     <h1>PulseCV</h1>
-    <p>Type on the left. Watch your resume build live.</p>
+    <p>Type on the left. Pick a vibe. Save as PDF.</p>
   </header>
 
   <main class="app-container">
@@ -177,6 +270,18 @@
         <label for="inputSkills">Skills (comma separated)</label>
         <input type="text" id="inputSkills" placeholder="e.g. HTML, CSS, JavaScript, Design" />
       </div>
+
+      <div class="field">
+        <label>Accent Color</label>
+        <div class="theme-row">
+          <button type="button" class="theme-dot active" style="background: #a855f7;" data-accent="#a855f7" data-accent2="#6366f1" data-soft="rgba(168, 85, 247, 0.18)" data-border="rgba(168, 85, 247, 0.45)" data-glow="rgba(168, 85, 247, 0.28)" aria-label="Purple"></button>
+          <button type="button" class="theme-dot" style="background: #06b6d4;" data-accent="#06b6d4" data-accent2="#3b82f6" data-soft="rgba(6, 182, 212, 0.18)" data-border="rgba(6, 182, 212, 0.45)" data-glow="rgba(6, 182, 212, 0.28)" aria-label="Cyan"></button>
+          <button type="button" class="theme-dot" style="background: #10b981;" data-accent="#10b981" data-accent2="#14b8a6" data-soft="rgba(16, 185, 129, 0.18)" data-border="rgba(16, 185, 129, 0.45)" data-glow="rgba(16, 185, 129, 0.28)" aria-label="Emerald"></button>
+          <button type="button" class="theme-dot" style="background: #f43f5e;" data-accent="#f43f5e" data-accent2="#f97316" data-soft="rgba(244, 63, 94, 0.18)" data-border="rgba(244, 63, 94, 0.45)" data-glow="rgba(244, 63, 94, 0.28)" aria-label="Rose"></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-print" id="btnPrint">Save / Print Resume PDF</button>
     </section>
 
     <section class="preview-card">
@@ -235,6 +340,27 @@
         chip.style.animation = `fadeSlideIn 0.25s ease ${i * 0.04}s both`;
         previewSkills.appendChild(chip);
       });
+    });
+
+    // Accent color switcher
+    const dots = document.querySelectorAll('.theme-dot');
+    const root = document.documentElement;
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        dots.forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        root.style.setProperty('--accent', dot.dataset.accent);
+        root.style.setProperty('--accent-2', dot.dataset.accent2);
+        root.style.setProperty('--accent-soft', dot.dataset.soft);
+        root.style.setProperty('--accent-border', dot.dataset.border);
+        root.style.setProperty('--accent-glow', dot.dataset.glow);
+      });
+    });
+
+    // Print / Save PDF
+    document.getElementById('btnPrint').addEventListener('click', () => {
+      window.print();
     });
   </script>
 </body>
