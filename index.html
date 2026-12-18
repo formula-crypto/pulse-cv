@@ -3,33 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseCV — Interactive Resume Builder</title>
+  <title>PulseCV — Ideal Resume Builder</title>
   <style>
     :root {
       --accent: #a855f7;
       --accent-2: #6366f1;
-      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-soft: rgba(168, 85, 247, 0.16);
       --accent-border: rgba(168, 85, 247, 0.45);
-      --accent-glow: rgba(168, 85, 247, 0.28);
+      --accent-glow: rgba(168, 85, 247, 0.25);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     body {
       background: #0b0d17;
       color: #f1f5f9;
       min-height: 100vh;
-      padding: 20px;
+      padding: 16px;
     }
 
     header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     header h1 {
@@ -45,36 +45,119 @@
       margin-top: 4px;
     }
 
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      background: #131627;
+      border: 1px solid #2e3558;
+      color: #e2e8f0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Ideal Resume Help Panel */
+    .guide-panel {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto 18px;
+      background: #131627;
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .guide-panel.open {
+      display: block;
+    }
+
+    .guide-panel h3 {
+      color: #ffffff;
+      font-size: 0.96rem;
+      margin-bottom: 8px;
+    }
+
+    .guide-panel ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .guide-panel strong {
+      color: #f8fafc;
+    }
+
     .app-container {
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
-      max-width: 1000px;
+      max-width: 1120px;
       margin: 0 auto;
+      align-items: start;
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: 860px) {
       .app-container {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 430px 1fr;
       }
     }
 
+    /* Editor */
     .editor {
       background: #131627;
       border: 1px solid #262b47;
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px;
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 14px 0 8px;
+      padding-top: 10px;
+      border-top: 1px solid #232842;
+    }
+
+    .section-label:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .field label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       color: #cbd5e1;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .field input,
@@ -82,12 +165,17 @@
       width: 100%;
       background: #0b0d17;
       border: 1px solid #2e3558;
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 9px;
+      padding: 8px 10px;
       color: #f8fafc;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       outline: none;
-      transition: border-color 0.25s, box-shadow 0.25s;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field textarea {
+      resize: vertical;
+      line-height: 1.4;
     }
 
     .field input:focus,
@@ -96,7 +184,12 @@
       box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
-    /* Theme Color Switcher */
+    .hint {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
     .theme-row {
       display: flex;
       align-items: center;
@@ -105,16 +198,12 @@
     }
 
     .theme-dot {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
       transition: transform 0.2s, border-color 0.2s;
-    }
-
-    .theme-dot:hover {
-      transform: scale(1.12);
     }
 
     .theme-dot.active {
@@ -122,7 +211,6 @@
       transform: scale(1.12);
     }
 
-    /* Print / Save Button */
     .btn-print {
       width: 100%;
       margin-top: 14px;
@@ -131,7 +219,7 @@
       border-radius: 10px;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       color: #ffffff;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.2s, transform 0.15s;
@@ -142,70 +230,133 @@
       transform: translateY(-1px);
     }
 
-    /* Preview Card */
-    .preview-card {
+    /* Resume Preview Sheet */
+    .resume-sheet {
       background: #181c30;
       border: 1px solid #31385c;
       border-top: 4px solid var(--accent);
       border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-      animation: fadeSlideIn 0.5s ease;
+      padding: 26px 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      color: #e2e8f0;
     }
 
-    .preview-name {
-      font-size: 1.6rem;
+    .r-header {
+      border-bottom: 1px solid #2e3558;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .r-name {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .r-role {
+      font-size: 0.98rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .r-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+
+    .r-section {
+      margin-bottom: 14px;
+    }
+
+    .r-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .r-heading {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border-bottom: 1px solid #2a3150;
+      padding-bottom: 3px;
+      margin-bottom: 7px;
+    }
+
+    .r-summary {
+      font-size: 0.88rem;
+      line-height: 1.48;
+      color: #cbd5e1;
+    }
+
+    .r-entry {
+      margin-bottom: 10px;
+    }
+
+    .r-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .r-entry-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: baseline;
+    }
+
+    .r-entry-title {
+      font-size: 0.92rem;
       font-weight: 700;
       color: #ffffff;
     }
 
-    .preview-role {
-      color: var(--accent);
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .preview-bio {
+    .r-entry-sub {
+      font-size: 0.84rem;
       color: #cbd5e1;
-      font-size: 0.92rem;
+    }
+
+    .r-date {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .r-bullets {
+      margin-top: 4px;
+      padding-left: 17px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .r-bullets li {
+      margin-bottom: 3px;
+    }
+
+    .skill-group {
+      font-size: 0.84rem;
       line-height: 1.5;
-      margin-bottom: 16px;
+      margin-bottom: 4px;
+      color: #cbd5e1;
     }
 
-    .skills-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .skill-chip {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
+    .skill-group strong {
       color: #f8fafc;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      transition: transform 0.2s;
     }
 
-    .skill-chip:hover {
-      transform: translateY(-2px);
-    }
-
-    @keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Clean Print / PDF Mode */
+    /* ATS-Clean Single-Page Print / PDF Mode */
     @media print {
+      @page {
+        margin: 0.5in;
+      }
+
       body {
         background: #ffffff;
         color: #111827;
@@ -213,31 +364,50 @@
       }
 
       header,
+      .guide-panel,
       .editor {
-        display: none;
+        display: none !important;
       }
 
       .app-container {
         display: block;
+        max-width: 100%;
       }
 
-      .preview-card {
+      .resume-sheet {
         background: #ffffff;
-        border: 1px solid #d1d5db;
-        border-top: 4px solid var(--accent);
+        color: #111827;
+        border: none;
+        border-top: 3px solid var(--accent);
+        border-radius: 0;
+        padding: 12px 0 0;
         box-shadow: none;
       }
 
-      .preview-name {
+      .r-header {
+        border-bottom: 1px solid #d1d5db;
+      }
+
+      .r-name,
+      .r-entry-title,
+      .skill-group strong {
         color: #111827;
       }
 
-      .preview-bio {
+      .r-contact,
+      .r-summary,
+      .r-entry-sub,
+      .r-bullets,
+      .skill-group {
         color: #374151;
       }
 
-      .skill-chip {
-        color: #111827;
+      .r-date {
+        color: #4b5563;
+      }
+
+      .r-heading {
+        border-bottom: 1px solid #d1d5db;
       }
     }
   </style>
@@ -246,122 +416,270 @@
 
   <header>
     <h1>PulseCV</h1>
-    <p>Type on the left. Pick a vibe. Save as PDF.</p>
+    <p>Build a targeted, proof-driven, ATS-readable resume in minutes.</p>
+    <div class="top-bar">
+      <button type="button" class="btn-ghost" id="toggleGuide">Ideal Resume Guide</button>
+      <button type="button" class="btn-ghost" id="btnReset">Load Example</button>
+    </div>
   </header>
+
+  <section class="guide-panel" id="guidePanel">
+    <h3>What Makes an Ideal Resume</h3>
+    <ul>
+      <li><strong>Targeted &amp; scannable:</strong> Tailor your headline, summary, and proof to one specific role so recruiters can scan it in seconds.</li>
+      <li><strong>Action-and-impact bullets:</strong> Start every bullet with a strong verb and highlight measurable results, scope, or shipped deliverables—not vague duties.</li>
+      <li><strong>Grouped skills:</strong> Separate languages, tools, and workflows instead of dumping everything into one line.</li>
+      <li><strong>Consistent &amp; ATS-clean:</strong> Keep date formats identical, aim for one focused page, cut filler, and save via <em>Print → Save as PDF</em> for selectable text.</li>
+    </ul>
+  </section>
 
   <main class="app-container">
     <section class="editor">
+      <div class="section-label">1. Identity &amp; Contact</div>
       <div class="field">
-        <label for="inputName">Full Name</label>
-        <input type="text" id="inputName" placeholder="e.g. Rohan Sharma" />
+        <label for="inName">Full Name</label>
+        <input type="text" id="inName" placeholder="e.g. Rohan Sharma" />
       </div>
-
       <div class="field">
-        <label for="inputRole">Title / Role</label>
-        <input type="text" id="inputRole" placeholder="e.g. Student & Web Developer" />
+        <label for="inRole">Target Role / Title</label>
+        <input type="text" id="inRole" placeholder="e.g. Frontend Developer" />
       </div>
-
-      <div class="field">
-        <label for="inputBio">Short Bio</label>
-        <textarea id="inputBio" rows="3" placeholder="Write 2–3 lines about yourself..."></textarea>
+      <div class="field-row">
+        <div class="field">
+          <label for="inEmail">Email</label>
+          <input type="text" id="inEmail" placeholder="you@email.com" />
+        </div>
+        <div class="field">
+          <label for="inLocation">Location / Phone</label>
+          <input type="text" id="inLocation" placeholder="Mumbai, IN • +91 ..." />
+        </div>
       </div>
-
-      <div class="field">
-        <label for="inputSkills">Skills (comma separated)</label>
-        <input type="text" id="inputSkills" placeholder="e.g. HTML, CSS, JavaScript, Design" />
-      </div>
-
-      <div class="field">
-        <label>Accent Color</label>
-        <div class="theme-row">
-          <button type="button" class="theme-dot active" style="background: #a855f7;" data-accent="#a855f7" data-accent2="#6366f1" data-soft="rgba(168, 85, 247, 0.18)" data-border="rgba(168, 85, 247, 0.45)" data-glow="rgba(168, 85, 247, 0.28)" aria-label="Purple"></button>
-          <button type="button" class="theme-dot" style="background: #06b6d4;" data-accent="#06b6d4" data-accent2="#3b82f6" data-soft="rgba(6, 182, 212, 0.18)" data-border="rgba(6, 182, 212, 0.45)" data-glow="rgba(6, 182, 212, 0.28)" aria-label="Cyan"></button>
-          <button type="button" class="theme-dot" style="background: #10b981;" data-accent="#10b981" data-accent2="#14b8a6" data-soft="rgba(16, 185, 129, 0.18)" data-border="rgba(16, 185, 129, 0.45)" data-glow="rgba(16, 185, 129, 0.28)" aria-label="Emerald"></button>
-          <button type="button" class="theme-dot" style="background: #f43f5e;" data-accent="#f43f5e" data-accent2="#f97316" data-soft="rgba(244, 63, 94, 0.18)" data-border="rgba(244, 63, 94, 0.45)" data-glow="rgba(244, 63, 94, 0.28)" aria-label="Rose"></button>
+      <div class="field-row">
+        <div class="field">
+          <label for="inGithub">GitHub / Portfolio</label>
+          <input type="text" id="inGithub" placeholder="github.com/username" />
+        </div>
+        <div class="field">
+          <label for="inLinkedin">LinkedIn</label>
+          <input type="text" id="inLinkedin" placeholder="linkedin.com/in/username" />
         </div>
       </div>
 
+      <div class="section-label">2. Summary</div>
+      <div class="field">
+        <textarea id="inSummary" rows="2" placeholder="1–2 crisp lines connecting your proof to the target role."></textarea>
+      </div>
+
+      <div class="section-label">3. Experience / Internship</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="inExpRole">Role Title</label>
+          <input type="text" id="inExpRole" placeholder="e.g. Web Dev Intern" />
+        </div>
+        <div class="field">
+          <label for="inExpDate">Dates (Consistent)</label>
+          <input type="text" id="inExpDate" placeholder="Jun 2026 – Aug 2026" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="inExpOrg">Company / Organization</label>
+        <input type="text" id="inExpOrg" placeholder="e.g. Acme Labs" />
+      </div>
+      <div class="field">
+        <label for="inExpBullets">Impact Bullets (one per line)</label>
+        <textarea id="inExpBullets" rows="3" placeholder="Built X using Y, reducing load time by 35%."></textarea>
+        <p class="hint">Tip: Lead with a verb + result, scope, or deliverable.</p>
+      </div>
+
+      <div class="section-label">4. Key Project</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="inProjName">Project Name &amp; Stack</label>
+          <input type="text" id="inProjName" placeholder="PulseCV (HTML, CSS, JS)" />
+        </div>
+        <div class="field">
+          <label for="inProjDate">Date</label>
+          <input type="text" id="inProjDate" placeholder="Dec 2026" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="inProjBullets">Project Bullets (one per line)</label>
+        <textarea id="inProjBullets" rows="3" placeholder="Shipped a single-page live resume builder hosted on GitHub Pages."></textarea>
+      </div>
+
+      <div class="section-label">5. Grouped Skills</div>
+      <div class="field">
+        <label for="inSkillCore">Languages / Core</label>
+        <input type="text" id="inSkillCore" placeholder="HTML, CSS, JavaScript, Python" />
+      </div>
+      <div class="field">
+        <label for="inSkillTools">Tools / Platforms</label>
+        <input type="text" id="inSkillTools" placeholder="Git, GitHub Pages, VS Code, Figma" />
+      </div>
+      <div class="field">
+        <label for="inSkillWork">Workflows / Strengths</label>
+        <input type="text" id="inSkillWork" placeholder="Responsive Design, UI Polish, Debugging" />
+      </div>
+
+      <div class="section-label">6. Education</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="inEduDegree">Degree / Program</label>
+          <input type="text" id="inEduDegree" placeholder="B.Sc. Computer Science" />
+        </div>
+        <div class="field">
+          <label for="inEduDate">Graduation Year</label>
+          <input type="text" id="inEduDate" placeholder="2027" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="inEduSchool">Institution</label>
+        <input type="text" id="inEduSchool" placeholder="University / College Name" />
+      </div>
+
+      <div class="section-label">Theme &amp; Export</div>
+      <div class="theme-row">
+        <button type="button" class="theme-dot active" style="background:#a855f7" data-a="#a855f7" data-b="#6366f1" data-s="rgba(168,85,247,0.16)" data-br="rgba(168,85,247,0.45)" data-g="rgba(168,85,247,0.25)" aria-label="Purple"></button>
+        <button type="button" class="theme-dot" style="background:#06b6d4" data-a="#06b6d4" data-b="#3b82f6" data-s="rgba(6,182,212,0.16)" data-br="rgba(6,182,212,0.45)" data-g="rgba(6,182,212,0.25)" aria-label="Cyan"></button>
+        <button type="button" class="theme-dot" style="background:#10b981" data-a="#10b981" data-b="#14b8a6" data-s="rgba(16,185,129,0.16)" data-br="rgba(16,185,129,0.45)" data-g="rgba(16,185,129,0.25)" aria-label="Emerald"></button>
+        <button type="button" class="theme-dot" style="background:#f43f5e" data-a="#f43f5e" data-b="#f97316" data-s="rgba(244,63,94,0.16)" data-br="rgba(244,63,94,0.45)" data-g="rgba(244,63,94,0.25)" aria-label="Rose"></button>
+      </div>
       <button type="button" class="btn-print" id="btnPrint">Save / Print Resume PDF</button>
     </section>
 
-    <section class="preview-card">
-      <h2 class="preview-name" id="previewName">Your Name</h2>
-      <p class="preview-role" id="previewRole">Your Role</p>
-      <p class="preview-bio" id="previewBio">Your short bio will appear here as you type.</p>
-      <div class="skills-wrap" id="previewSkills">
-        <span class="skill-chip">HTML</span>
-        <span class="skill-chip">CSS</span>
+    <article class="resume-sheet" aria-label="Resume Preview">
+      <div class="r-header">
+        <h2 class="r-name" id="outName">Your Name</h2>
+        <p class="r-role" id="outRole">Target Role</p>
+        <div class="r-contact" id="outContact"></div>
       </div>
-    </section>
+
+      <section class="r-section" id="secSummary">
+        <h3 class="r-heading">Summary</h3>
+        <p class="r-summary" id="outSummary"></p>
+      </section>
+
+      <section class="r-section" id="secExp">
+        <h3 class="r-heading">Experience</h3>
+        <div class="r-entry">
+          <div class="r-entry-top">
+            <span class="r-entry-title" id="outExpRole"></span>
+            <span class="r-date" id="outExpDate"></span>
+          </div>
+          <div class="r-entry-sub" id="outExpOrg"></div>
+          <ul class="r-bullets" id="outExpBullets"></ul>
+        </div>
+      </section>
+
+      <section class="r-section" id="secProj">
+        <h3 class="r-heading">Projects</h3>
+        <div class="r-entry">
+          <div class="r-entry-top">
+            <span class="r-entry-title" id="outProjName"></span>
+            <span class="r-date" id="outProjDate"></span>
+          </div>
+          <ul class="r-bullets" id="outProjBullets"></ul>
+        </div>
+      </section>
+
+      <section class="r-section" id="secSkills">
+        <h3 class="r-heading">Skills</h3>
+        <div class="skill-group" id="outSkillCoreWrap"><strong>Languages / Core:</strong> <span id="outSkillCore"></span></div>
+        <div class="skill-group" id="outSkillToolsWrap"><strong>Tools / Platforms:</strong> <span id="outSkillTools"></span></div>
+        <div class="skill-group" id="outSkillWorkWrap"><strong>Workflows:</strong> <span id="outSkillWork"></span></div>
+      </section>
+
+      <section class="r-section" id="secEdu">
+        <h3 class="r-heading">Education</h3>
+        <div class="r-entry">
+          <div class="r-entry-top">
+            <span class="r-entry-title" id="outEduDegree"></span>
+            <span class="r-date" id="outEduDate"></span>
+          </div>
+          <div class="r-entry-sub" id="outEduSchool"></div>
+        </div>
+      </section>
+    </article>
   </main>
 
   <script>
-    const inputName = document.getElementById('inputName');
-    const inputRole = document.getElementById('inputRole');
-    const inputBio = document.getElementById('inputBio');
-    const inputSkills = document.getElementById('inputSkills');
+    const el = id => document.getElementById(id);
 
-    const previewName = document.getElementById('previewName');
-    const previewRole = document.getElementById('previewRole');
-    const previewBio = document.getElementById('previewBio');
-    const previewSkills = document.getElementById('previewSkills');
+    const fields = {
+      name: el('inName'),
+      role: el('inRole'),
+      email: el('inEmail'),
+      location: el('inLocation'),
+      github: el('inGithub'),
+      linkedin: el('inLinkedin'),
+      summary: el('inSummary'),
+      expRole: el('inExpRole'),
+      expDate: el('inExpDate'),
+      expOrg: el('inExpOrg'),
+      expBullets: el('inExpBullets'),
+      projName: el('inProjName'),
+      projDate: el('inProjDate'),
+      projBullets: el('inProjBullets'),
+      skillCore: el('inSkillCore'),
+      skillTools: el('inSkillTools'),
+      skillWork: el('inSkillWork'),
+      eduDegree: el('inEduDegree'),
+      eduDate: el('inEduDate'),
+      eduSchool: el('inEduSchool')
+    };
 
-    inputName.addEventListener('input', () => {
-      previewName.textContent = inputName.value.trim() || 'Your Name';
-    });
+    const sampleData = {
+      name: 'Rohan Sharma',
+      role: 'Frontend Web Developer',
+      email: 'rohan.sharma@email.com',
+      location: 'Mumbai, India',
+      github: 'github.com/formula-crypto',
+      linkedin: 'linkedin.com/in/rohan-sharma',
+      summary: 'Focused frontend developer who builds fast, responsive web apps with clean UI hierarchy and zero-bloat HTML, CSS, and JavaScript.',
+      expRole: 'Web Development Intern',
+      expDate: 'Jun 2026 – Aug 2026',
+      expOrg: 'BrightPixel Studio',
+      expBullets: 'Rebuilt 4 landing pages with mobile-first CSS Grid, cutting average load time by 38%.\nCollaborated with designers to ship reusable UI components used across 3 client sites.\nFixed 15+ cross-browser layout bugs across Android Chrome and desktop Safari.',
+      projName: 'PulseCV — Interactive Resume Builder (HTML, CSS, JS)',
+      projDate: 'Dec 2026',
+      projBullets: 'Built and deployed a live, single-page resume builder on GitHub Pages with real-time preview.\nDesigned an ATS-readable print stylesheet that outputs a clean one-page PDF with selectable text.\nAdded instant theme switching and grouped skill sections to keep resumes scannable.',
+      skillCore: 'HTML5, CSS3, JavaScript (ES6+), Python',
+      skillTools: 'Git, GitHub Pages, Chrome DevTools, Figma',
+      skillWork: 'Responsive Design, UI Polish, ATS Formatting, Debugging',
+      eduDegree: 'B.Sc. Computer Science',
+      eduDate: '2027',
+      eduSchool: 'University of Mumbai'
+    };
 
-    inputRole.addEventListener('input', () => {
-      previewRole.textContent = inputRole.value.trim() || 'Your Role';
-    });
-
-    inputBio.addEventListener('input', () => {
-      previewBio.textContent =
-        inputBio.value.trim() || 'Your short bio will appear here as you type.';
-    });
-
-    inputSkills.addEventListener('input', () => {
-      const raw = inputSkills.value
-        .split(',')
-        .map(s => s.trim())
+    function renderBullets(text, targetUl) {
+      targetUl.innerHTML = '';
+      const lines = text
+        .split('\n')
+        .map(line => line.replace(/^[-•*]\s*/, '').trim())
         .filter(Boolean);
 
-      previewSkills.innerHTML = '';
-
-      if (raw.length === 0) {
-        previewSkills.innerHTML =
-          '<span class="skill-chip">HTML</span><span class="skill-chip">CSS</span>';
-        return;
-      }
-
-      raw.forEach((skill, i) => {
-        const chip = document.createElement('span');
-        chip.className = 'skill-chip';
-        chip.textContent = skill;
-        chip.style.animation = `fadeSlideIn 0.25s ease ${i * 0.04}s both`;
-        previewSkills.appendChild(chip);
+      lines.forEach(line => {
+        const li = document.createElement('li');
+        li.textContent = line;
+        targetUl.appendChild(li);
       });
-    });
+    }
 
-    // Accent color switcher
-    const dots = document.querySelectorAll('.theme-dot');
-    const root = document.documentElement;
+    function updatePreview() {
+      el('outName').textContent = fields.name.value.trim() || 'Your Name';
+      el('outRole').textContent = fields.role.value.trim() || 'Target Role';
 
-    dots.forEach(dot => {
-      dot.addEventListener('click', () => {
-        dots.forEach(d => d.classList.remove('active'));
-        dot.classList.add('active');
-        root.style.setProperty('--accent', dot.dataset.accent);
-        root.style.setProperty('--accent-2', dot.dataset.accent2);
-        root.style.setProperty('--accent-soft', dot.dataset.soft);
-        root.style.setProperty('--accent-border', dot.dataset.border);
-        root.style.setProperty('--accent-glow', dot.dataset.glow);
-      });
-    });
+      // Contact line
+      const contactItems = [
+        fields.email.value.trim(),
+        fields.location.value.trim(),
+        fields.github.value.trim(),
+        fields.linkedin.value.trim()
+      ].filter(Boolean);
 
-    // Print / Save PDF
-    document.getElementById('btnPrint').addEventListener('click', () => {
-      window.print();
-    });
-  </script>
-</body>
-</html>
+      const contactWrap = el('outContact');
+      contactWrap.innerHTML = '';
+      contactItems.forEach(item => {
+        const span = document.createElement('span');
+        span.textContent = item;
+        contactWrap.app
