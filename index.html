@@ -3,14 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseCV — Ideal Resume Builder</title>
+  <title>PulseCV — Interview Resume Builder</title>
   <style>
     :root {
       --accent: #a855f7;
       --accent-2: #6366f1;
-      --accent-soft: rgba(168, 85, 247, 0.16);
-      --accent-border: rgba(168, 85, 247, 0.45);
-      --accent-glow: rgba(168, 85, 247, 0.25);
+      --accent-glow: rgba(168, 85, 247, 0.28);
     }
 
     * {
@@ -24,101 +22,143 @@
       background: #0b0d17;
       color: #f1f5f9;
       min-height: 100vh;
-      padding: 16px;
+      padding: 18px;
+      overflow-x: hidden;
     }
 
-    header {
+    /* Screen 1: Landing Hero */
+    .landing {
+      min-height: calc(100vh - 36px);
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      margin-bottom: 18px;
+      gap: 22px;
     }
 
-    header h1 {
-      font-size: 1.9rem;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    .landing.hidden {
+      display: none;
+    }
+
+    .liquid-stage {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .liquid-blob {
+      position: absolute;
+      inset: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), #06b6d4);
+      filter: blur(2px);
+      opacity: 0.92;
+      animation: liquidMorph 7s ease-in-out infinite;
+      box-shadow: 0 20px 60px rgba(99, 102, 241, 0.35);
+    }
+
+    .liquid-blob-inner {
+      position: absolute;
+      inset: 28px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), rgba(19, 22, 39, 0.92) 68%);
+      animation: liquidMorphReverse 9s ease-in-out infinite;
+    }
+
+    .interview-svg {
+      position: relative;
+      z-index: 2;
+      width: 250px;
+      height: 250px;
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .landing h1 {
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #c4b5fd);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    header p {
+    .landing p {
+      max-width: 460px;
       color: #94a3b8;
-      font-size: 0.9rem;
-      margin-top: 4px;
+      font-size: 0.98rem;
+      line-height: 1.55;
     }
 
-    .top-bar {
+    .btn-make-resume {
+      padding: 14px 30px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-make-resume:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 36px rgba(168, 85, 247, 0.45);
+    }
+
+    /* Screen 2: Builder */
+    .builder {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .builder.active {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .builder-top {
       display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
+      margin-bottom: 18px;
     }
 
-    .btn-ghost {
+    .builder-top h2 {
+      font-size: 1.45rem;
+      color: #ffffff;
+    }
+
+    .btn-back {
       background: #131627;
       border: 1px solid #2e3558;
       color: #e2e8f0;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: border-color 0.2s, color 0.2s;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    /* Ideal Resume Help Panel */
-    .guide-panel {
-      display: none;
-      max-width: 1120px;
-      margin: 0 auto 18px;
-      background: #131627;
-      border: 1px solid var(--accent-border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 10px;
       font-size: 0.86rem;
-      line-height: 1.5;
-    }
-
-    .guide-panel.open {
-      display: block;
-    }
-
-    .guide-panel h3 {
-      color: #ffffff;
-      font-size: 0.96rem;
-      margin-bottom: 8px;
-    }
-
-    .guide-panel ul {
-      padding-left: 18px;
-      display: grid;
-      gap: 5px;
-    }
-
-    .guide-panel strong {
-      color: #f8fafc;
+      cursor: pointer;
     }
 
     .app-container {
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
-      max-width: 1120px;
-      margin: 0 auto;
       align-items: start;
     }
 
     @media (min-width: 860px) {
       .app-container {
-        grid-template-columns: 430px 1fr;
+        grid-template-columns: 420px 1fr;
       }
     }
 
-    /* Editor */
     .editor {
       background: #131627;
       border: 1px solid #262b47;
@@ -170,45 +210,12 @@
       color: #f8fafc;
       font-size: 0.88rem;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .field textarea {
-      resize: vertical;
-      line-height: 1.4;
     }
 
     .field input:focus,
     .field textarea:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-
-    .hint {
-      font-size: 0.72rem;
-      color: #64748b;
-      margin-top: 3px;
-    }
-
-    .theme-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .theme-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-
-    .theme-dot.active {
-      border-color: #ffffff;
-      transform: scale(1.12);
     }
 
     .btn-print {
@@ -222,42 +229,33 @@
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.15s;
     }
 
-    .btn-print:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
-
-    /* Resume Preview Sheet */
+    /* Resume Sheet */
     .resume-sheet {
-      background: #181c30;
-      border: 1px solid #31385c;
-      border-top: 4px solid var(--accent);
-      border-radius: 16px;
-      padding: 26px 28px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      color: #e2e8f0;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
 
     .r-header {
-      border-bottom: 1px solid #2e3558;
-      padding-bottom: 12px;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 10px;
       margin-bottom: 14px;
     }
 
     .r-name {
       font-size: 1.7rem;
       font-weight: 700;
-      color: #ffffff;
-      letter-spacing: -0.01em;
+      color: #111827;
     }
 
     .r-role {
       font-size: 0.98rem;
-      color: var(--accent);
       font-weight: 600;
+      color: #374151;
       margin-top: 2px;
     }
 
@@ -266,16 +264,12 @@
       flex-wrap: wrap;
       gap: 6px 14px;
       font-size: 0.8rem;
-      color: #cbd5e1;
-      margin-top: 8px;
+      color: #4b5563;
+      margin-top: 6px;
     }
 
     .r-section {
       margin-bottom: 14px;
-    }
-
-    .r-section:last-child {
-      margin-bottom: 0;
     }
 
     .r-heading {
@@ -283,24 +277,23 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--accent);
-      border-bottom: 1px solid #2a3150;
+      color: #111827;
+      border-bottom: 1px solid #d1d5db;
       padding-bottom: 3px;
       margin-bottom: 7px;
     }
 
-    .r-summary {
-      font-size: 0.88rem;
+    .r-summary,
+    .r-entry-sub,
+    .r-bullets,
+    .skill-group {
+      font-size: 0.86rem;
       line-height: 1.48;
-      color: #cbd5e1;
+      color: #1f2937;
     }
 
     .r-entry {
       margin-bottom: 10px;
-    }
-
-    .r-entry:last-child {
-      margin-bottom: 0;
     }
 
     .r-entry-top {
@@ -308,302 +301,341 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      align-items: baseline;
     }
 
     .r-entry-title {
       font-size: 0.92rem;
       font-weight: 700;
-      color: #ffffff;
-    }
-
-    .r-entry-sub {
-      font-size: 0.84rem;
-      color: #cbd5e1;
+      color: #111827;
     }
 
     .r-date {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      white-space: nowrap;
+      font-size: 0.8rem;
+      color: #4b5563;
     }
 
     .r-bullets {
+      padding-left: 18px;
       margin-top: 4px;
-      padding-left: 17px;
-      font-size: 0.84rem;
-      line-height: 1.45;
-      color: #cbd5e1;
     }
 
     .r-bullets li {
       margin-bottom: 3px;
     }
 
-    .skill-group {
-      font-size: 0.84rem;
-      line-height: 1.5;
-      margin-bottom: 4px;
-      color: #cbd5e1;
+    @keyframes liquidMorph {
+      0%, 100% {
+        border-radius: 58% 42% 63% 37% / 44% 58% 42% 56%;
+        transform: rotate(0deg) scale(1);
+      }
+      33% {
+        border-radius: 41% 59% 38% 62% / 61% 39% 61% 39%;
+        transform: rotate(6deg) scale(1.04);
+      }
+      66% {
+        border-radius: 64% 36% 49% 51% / 37% 63% 37% 63%;
+        transform: rotate(-5deg) scale(0.98);
+      }
     }
 
-    .skill-group strong {
-      color: #f8fafc;
+    @keyframes liquidMorphReverse {
+      0%, 100% {
+        border-radius: 43% 57% 52% 48% / 55% 42% 58% 45%;
+      }
+      50% {
+        border-radius: 61% 39% 41% 59% / 43% 59% 41% 57%;
+      }
     }
 
-    /* ATS-Clean Single-Page Print / PDF Mode */
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Strictly monochrome, no-UI print output */
     @media print {
       @page {
         margin: 0.5in;
       }
 
       body {
-        background: #ffffff;
-        color: #111827;
-        padding: 0;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
       }
 
-      header,
-      .guide-panel,
+      .landing,
+      .builder-top,
       .editor {
         display: none !important;
       }
 
+      .builder,
       .app-container {
-        display: block;
-        max-width: 100%;
+        display: block !important;
+        max-width: 100% !important;
       }
 
       .resume-sheet {
-        background: #ffffff;
-        color: #111827;
-        border: none;
-        border-top: 3px solid var(--accent);
-        border-radius: 0;
-        padding: 12px 0 0;
-        box-shadow: none;
-      }
-
-      .r-header {
-        border-bottom: 1px solid #d1d5db;
-      }
-
-      .r-name,
-      .r-entry-title,
-      .skill-group strong {
-        color: #111827;
-      }
-
-      .r-contact,
-      .r-summary,
-      .r-entry-sub,
-      .r-bullets,
-      .skill-group {
-        color: #374151;
-      }
-
-      .r-date {
-        color: #4b5563;
-      }
-
-      .r-heading {
-        border-bottom: 1px solid #d1d5db;
+        background: #ffffff !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
       }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>PulseCV</h1>
-    <p>Build a targeted, proof-driven, ATS-readable resume in minutes.</p>
-    <div class="top-bar">
-      <button type="button" class="btn-ghost" id="toggleGuide">Ideal Resume Guide</button>
-      <button type="button" class="btn-ghost" id="btnReset">Load Example</button>
-    </div>
-  </header>
+  <!-- Front Page: Interview Illustration + Liquid Blob + Make Resume Button -->
+  <section class="landing" id="landingScreen">
+    <div class="liquid-stage" aria-hidden="true">
+      <div class="liquid-blob"></div>
+      <div class="liquid-blob-inner"></div>
 
-  <section class="guide-panel" id="guidePanel">
-    <h3>What Makes an Ideal Resume</h3>
-    <ul>
-      <li><strong>Targeted &amp; scannable:</strong> Tailor your headline, summary, and proof to one specific role so recruiters can scan it in seconds.</li>
-      <li><strong>Action-and-impact bullets:</strong> Start every bullet with a strong verb and highlight measurable results, scope, or shipped deliverables—not vague duties.</li>
-      <li><strong>Grouped skills:</strong> Separate languages, tools, and workflows instead of dumping everything into one line.</li>
-      <li><strong>Consistent &amp; ATS-clean:</strong> Keep date formats identical, aim for one focused page, cut filler, and save via <em>Print → Save as PDF</em> for selectable text.</li>
-    </ul>
+      <svg class="interview-svg" viewBox="0 0 240 240" fill="none">
+        <!-- Chair -->
+        <rect x="64" y="138" width="112" height="10" rx="5" fill="#334155" />
+        <rect x="74" y="148" width="10" height="58" rx="4" fill="#1e293b" />
+        <rect x="156" y="148" width="10" height="58" rx="4" fill="#1e293b" />
+        <rect x="60" y="96" width="12" height="50" rx="5" fill="#1e293b" />
+
+        <!-- Legs -->
+        <path d="M98 148 L92 198 L106 198 L114 156" fill="#0f172a" />
+        <path d="M132 148 L146 198 L160 198 L148 148" fill="#0f172a" />
+
+        <!-- Suit Coat / Torso -->
+        <path d="M84 96 Q120 82 156 96 L164 148 L76 148 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+        <!-- Shirt & Tie -->
+        <polygon points="120,94 108,116 120,146 132,116" fill="#f8fafc" />
+        <polygon points="120,104 115,116 120,142 125,116" fill="#e11d48" />
+        <!-- Lapels -->
+        <polygon points="106,94 120,122 98,124" fill="#0f172a" />
+        <polygon points="134,94 120,122 142,124" fill="#0f172a" />
+
+        <!-- Head -->
+        <circle cx="120" cy="66" r="22" fill="#fed7aa" />
+        <!-- Hair -->
+        <path d="M98 63 Q100 41 122 41 Q142 42 142 63 Q131 53 114 55 Q104 56 98 63 Z" fill="#0f172a" />
+        <!-- Eyes & Calm Interview Expression -->
+        <circle cx="113" cy="67" r="2.2" fill="#0f172a" />
+        <circle cx="127" cy="67" r="2.2" fill="#0f172a" />
+        <path d="M114 76 Q120 80 126 76" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" />
+
+        <!-- Arms & Folder -->
+        <path d="M84 104 L74 134 L108 138" stroke="#1e293b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M156 104 L166 134 L134 138" stroke="#1e293b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="100" y="126" width="42" height="24" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+      </svg>
+    </div>
+
+    <h1>Interview-Ready Starts Here</h1>
+    <p>Step in with a sharp, targeted, one-page resume built to pass ATS scans and hold attention in seconds.</p>
+    <button type="button" class="btn-make-resume" id="btnMakeResume">Make Resume</button>
   </section>
 
-  <main class="app-container">
-    <section class="editor">
-      <div class="section-label">1. Identity &amp; Contact</div>
-      <div class="field">
-        <label for="inName">Full Name</label>
-        <input type="text" id="inName" placeholder="e.g. Rohan Sharma" />
-      </div>
-      <div class="field">
-        <label for="inRole">Target Role / Title</label>
-        <input type="text" id="inRole" placeholder="e.g. Frontend Developer" />
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="inEmail">Email</label>
-          <input type="text" id="inEmail" placeholder="you@email.com" />
-        </div>
-        <div class="field">
-          <label for="inLocation">Location / Phone</label>
-          <input type="text" id="inLocation" placeholder="Mumbai, IN • +91 ..." />
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="inGithub">GitHub / Portfolio</label>
-          <input type="text" id="inGithub" placeholder="github.com/username" />
-        </div>
-        <div class="field">
-          <label for="inLinkedin">LinkedIn</label>
-          <input type="text" id="inLinkedin" placeholder="linkedin.com/in/username" />
-        </div>
-      </div>
+  <!-- Front Page of Builder (Appears After Clicking Make Resume) -->
+  <section class="builder" id="builderScreen">
+    <div class="builder-top">
+      <h2>PulseCV Builder</h2>
+      <button type="button" class="btn-back" id="btnBack">Back to Intro</button>
+    </div>
 
-      <div class="section-label">2. Summary</div>
-      <div class="field">
-        <textarea id="inSummary" rows="2" placeholder="1–2 crisp lines connecting your proof to the target role."></textarea>
-      </div>
-
-      <div class="section-label">3. Experience / Internship</div>
-      <div class="field-row">
+    <main class="app-container">
+      <section class="editor">
+        <div class="section-label">Enter Your Details</div>
         <div class="field">
-          <label for="inExpRole">Role Title</label>
-          <input type="text" id="inExpRole" placeholder="e.g. Web Dev Intern" />
+          <label for="inName">Full Name</label>
+          <input type="text" id="inName" placeholder="e.g. Rohan Sharma" />
         </div>
         <div class="field">
-          <label for="inExpDate">Dates (Consistent)</label>
-          <input type="text" id="inExpDate" placeholder="Jun 2026 – Aug 2026" />
+          <label for="inRole">Target Role</label>
+          <input type="text" id="inRole" placeholder="e.g. Frontend Developer" />
         </div>
-      </div>
-      <div class="field">
-        <label for="inExpOrg">Company / Organization</label>
-        <input type="text" id="inExpOrg" placeholder="e.g. Acme Labs" />
-      </div>
-      <div class="field">
-        <label for="inExpBullets">Impact Bullets (one per line)</label>
-        <textarea id="inExpBullets" rows="3" placeholder="Built X using Y, reducing load time by 35%."></textarea>
-        <p class="hint">Tip: Lead with a verb + result, scope, or deliverable.</p>
-      </div>
-
-      <div class="section-label">4. Key Project</div>
-      <div class="field-row">
-        <div class="field">
-          <label for="inProjName">Project Name &amp; Stack</label>
-          <input type="text" id="inProjName" placeholder="PulseCV (HTML, CSS, JS)" />
-        </div>
-        <div class="field">
-          <label for="inProjDate">Date</label>
-          <input type="text" id="inProjDate" placeholder="Dec 2026" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="inProjBullets">Project Bullets (one per line)</label>
-        <textarea id="inProjBullets" rows="3" placeholder="Shipped a single-page live resume builder hosted on GitHub Pages."></textarea>
-      </div>
-
-      <div class="section-label">5. Grouped Skills</div>
-      <div class="field">
-        <label for="inSkillCore">Languages / Core</label>
-        <input type="text" id="inSkillCore" placeholder="HTML, CSS, JavaScript, Python" />
-      </div>
-      <div class="field">
-        <label for="inSkillTools">Tools / Platforms</label>
-        <input type="text" id="inSkillTools" placeholder="Git, GitHub Pages, VS Code, Figma" />
-      </div>
-      <div class="field">
-        <label for="inSkillWork">Workflows / Strengths</label>
-        <input type="text" id="inSkillWork" placeholder="Responsive Design, UI Polish, Debugging" />
-      </div>
-
-      <div class="section-label">6. Education</div>
-      <div class="field-row">
-        <div class="field">
-          <label for="inEduDegree">Degree / Program</label>
-          <input type="text" id="inEduDegree" placeholder="B.Sc. Computer Science" />
-        </div>
-        <div class="field">
-          <label for="inEduDate">Graduation Year</label>
-          <input type="text" id="inEduDate" placeholder="2027" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="inEduSchool">Institution</label>
-        <input type="text" id="inEduSchool" placeholder="University / College Name" />
-      </div>
-
-      <div class="section-label">Theme &amp; Export</div>
-      <div class="theme-row">
-        <button type="button" class="theme-dot active" style="background:#a855f7" data-a="#a855f7" data-b="#6366f1" data-s="rgba(168,85,247,0.16)" data-br="rgba(168,85,247,0.45)" data-g="rgba(168,85,247,0.25)" aria-label="Purple"></button>
-        <button type="button" class="theme-dot" style="background:#06b6d4" data-a="#06b6d4" data-b="#3b82f6" data-s="rgba(6,182,212,0.16)" data-br="rgba(6,182,212,0.45)" data-g="rgba(6,182,212,0.25)" aria-label="Cyan"></button>
-        <button type="button" class="theme-dot" style="background:#10b981" data-a="#10b981" data-b="#14b8a6" data-s="rgba(16,185,129,0.16)" data-br="rgba(16,185,129,0.45)" data-g="rgba(16,185,129,0.25)" aria-label="Emerald"></button>
-        <button type="button" class="theme-dot" style="background:#f43f5e" data-a="#f43f5e" data-b="#f97316" data-s="rgba(244,63,94,0.16)" data-br="rgba(244,63,94,0.45)" data-g="rgba(244,63,94,0.25)" aria-label="Rose"></button>
-      </div>
-      <button type="button" class="btn-print" id="btnPrint">Save / Print Resume PDF</button>
-    </section>
-
-    <article class="resume-sheet" aria-label="Resume Preview">
-      <div class="r-header">
-        <h2 class="r-name" id="outName">Your Name</h2>
-        <p class="r-role" id="outRole">Target Role</p>
-        <div class="r-contact" id="outContact"></div>
-      </div>
-
-      <section class="r-section" id="secSummary">
-        <h3 class="r-heading">Summary</h3>
-        <p class="r-summary" id="outSummary"></p>
-      </section>
-
-      <section class="r-section" id="secExp">
-        <h3 class="r-heading">Experience</h3>
-        <div class="r-entry">
-          <div class="r-entry-top">
-            <span class="r-entry-title" id="outExpRole"></span>
-            <span class="r-date" id="outExpDate"></span>
+        <div class="field-row">
+          <div class="field">
+            <label for="inEmail">Email</label>
+            <input type="text" id="inEmail" placeholder="you@email.com" />
           </div>
-          <div class="r-entry-sub" id="outExpOrg"></div>
-          <ul class="r-bullets" id="outExpBullets"></ul>
-        </div>
-      </section>
-
-      <section class="r-section" id="secProj">
-        <h3 class="r-heading">Projects</h3>
-        <div class="r-entry">
-          <div class="r-entry-top">
-            <span class="r-entry-title" id="outProjName"></span>
-            <span class="r-date" id="outProjDate"></span>
+          <div class="field">
+            <label for="inLocation">Location / Phone</label>
+            <input type="text" id="inLocation" placeholder="Mumbai, IN" />
           </div>
-          <ul class="r-bullets" id="outProjBullets"></ul>
         </div>
-      </section>
-
-      <section class="r-section" id="secSkills">
-        <h3 class="r-heading">Skills</h3>
-        <div class="skill-group" id="outSkillCoreWrap"><strong>Languages / Core:</strong> <span id="outSkillCore"></span></div>
-        <div class="skill-group" id="outSkillToolsWrap"><strong>Tools / Platforms:</strong> <span id="outSkillTools"></span></div>
-        <div class="skill-group" id="outSkillWorkWrap"><strong>Workflows:</strong> <span id="outSkillWork"></span></div>
-      </section>
-
-      <section class="r-section" id="secEdu">
-        <h3 class="r-heading">Education</h3>
-        <div class="r-entry">
-          <div class="r-entry-top">
-            <span class="r-entry-title" id="outEduDegree"></span>
-            <span class="r-date" id="outEduDate"></span>
+        <div class="field-row">
+          <div class="field">
+            <label for="inGithub">GitHub / Portfolio</label>
+            <input type="text" id="inGithub" placeholder="github.com/username" />
           </div>
-          <div class="r-entry-sub" id="outEduSchool"></div>
+          <div class="field">
+            <label for="inLinkedin">LinkedIn</label>
+            <input type="text" id="inLinkedin" placeholder="linkedin.com/in/username" />
+          </div>
         </div>
+
+        <div class="section-label">Summary</div>
+        <div class="field">
+          <textarea id="inSummary" rows="2" placeholder="1–2 crisp lines showing proof for this role."></textarea>
+        </div>
+
+        <div class="section-label">Experience / Internship</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inExpRole">Role</label>
+            <input type="text" id="inExpRole" placeholder="Web Dev Intern" />
+          </div>
+          <div class="field">
+            <label for="inExpDate">Dates</label>
+            <input type="text" id="inExpDate" placeholder="Jun 2026 – Aug 2026" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inExpOrg">Organization</label>
+          <input type="text" id="inExpOrg" placeholder="BrightPixel Studio" />
+        </div>
+        <div class="field">
+          <label for="inExpBullets">Impact Bullets (one per line)</label>
+          <textarea id="inExpBullets" rows="3" placeholder="Built X using Y, cutting load time by 38%."></textarea>
+        </div>
+
+        <div class="section-label">Projects</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inProjName">Project &amp; Stack</label>
+            <input type="text" id="inProjName" placeholder="PulseCV (HTML, CSS, JS)" />
+          </div>
+          <div class="field">
+            <label for="inProjDate">Date</label>
+            <input type="text" id="inProjDate" placeholder="Dec 2026" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inProjBullets">Bullets (one per line)</label>
+          <textarea id="inProjBullets" rows="3" placeholder="Shipped a live single-page resume builder on GitHub Pages."></textarea>
+        </div>
+
+        <div class="section-label">Grouped Skills</div>
+        <div class="field">
+          <label for="inSkillCore">Languages / Core</label>
+          <input type="text" id="inSkillCore" placeholder="HTML, CSS, JavaScript" />
+        </div>
+        <div class="field">
+          <label for="inSkillTools">Tools / Platforms</label>
+          <input type="text" id="inSkillTools" placeholder="Git, GitHub Pages, Chrome DevTools" />
+        </div>
+        <div class="field">
+          <label for="inSkillWork">Workflows</label>
+          <input type="text" id="inSkillWork" placeholder="Responsive UI, ATS Formatting" />
+        </div>
+
+        <div class="section-label">Education</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inEduDegree">Degree</label>
+            <input type="text" id="inEduDegree" placeholder="B.Sc. Computer Science" />
+          </div>
+          <div class="field">
+            <label for="inEduDate">Year</label>
+            <input type="text" id="inEduDate" placeholder="2027" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inEduSchool">Institution</label>
+          <input type="text" id="inEduSchool" placeholder="University of Mumbai" />
+        </div>
+
+        <button type="button" class="btn-print" id="btnPrint">Print Resume</button>
       </section>
-    </article>
-  </main>
+
+      <article class="resume-sheet" aria-label="Resume Preview">
+        <div class="r-header">
+          <h2 class="r-name" id="outName">Your Name</h2>
+          <p class="r-role" id="outRole">Target Role</p>
+          <div class="r-contact" id="outContact"></div>
+        </div>
+
+        <section class="r-section" id="secSummary">
+          <h3 class="r-heading">Summary</h3>
+          <p class="r-summary" id="outSummary"></p>
+        </section>
+
+        <section class="r-section" id="secExp">
+          <h3 class="r-heading">Experience</h3>
+          <div class="r-entry">
+            <div class="r-entry-top">
+              <span class="r-entry-title" id="outExpRole"></span>
+              <span class="r-date" id="outExpDate"></span>
+            </div>
+            <div class="r-entry-sub" id="outExpOrg"></div>
+            <ul class="r-bullets" id="outExpBullets"></ul>
+          </div>
+        </section>
+
+        <section class="r-section" id="secProj">
+          <h3 class="r-heading">Projects</h3>
+          <div class="r-entry">
+            <div class="r-entry-top">
+              <span class="r-entry-title" id="outProjName"></span>
+              <span class="r-date" id="outProjDate"></span>
+            </div>
+            <ul class="r-bullets" id="outProjBullets"></ul>
+          </div>
+        </section>
+
+        <section class="r-section" id="secSkills">
+          <h3 class="r-heading">Skills</h3>
+          <div class="skill-group" id="outSkillCoreWrap"><strong>Languages / Core:</strong> <span id="outSkillCore"></span></div>
+          <div class="skill-group" id="outSkillToolsWrap"><strong>Tools / Platforms:</strong> <span id="outSkillTools"></span></div>
+          <div class="skill-group" id="outSkillWorkWrap"><strong>Workflows:</strong> <span id="outSkillWork"></span></div>
+        </section>
+
+        <section class="r-section" id="secEdu">
+          <h3 class="r-heading">Education</h3>
+          <div class="r-entry">
+            <div class="r-entry-top">
+              <span class="r-entry-title" id="outEduDegree"></span>
+              <span class="r-date" id="outEduDate"></span>
+            </div>
+            <div class="r-entry-sub" id="outEduSchool"></div>
+          </div>
+        </section>
+      </article>
+    </main>
+  </section>
 
   <script>
     const el = id => document.getElementById(id);
+
+    const landingScreen = el('landingScreen');
+    const builderScreen = el('builderScreen');
+
+    el('btnMakeResume').addEventListener('click', () => {
+      landingScreen.classList.add('hidden');
+      builderScreen.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    el('btnBack').addEventListener('click', () => {
+      builderScreen.classList.remove('active');
+      landingScreen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     const fields = {
       name: el('inName'),
@@ -628,49 +660,24 @@
       eduSchool: el('inEduSchool')
     };
 
-    const sampleData = {
-      name: 'Rohan Sharma',
-      role: 'Frontend Web Developer',
-      email: 'rohan.sharma@email.com',
-      location: 'Mumbai, India',
-      github: 'github.com/formula-crypto',
-      linkedin: 'linkedin.com/in/rohan-sharma',
-      summary: 'Focused frontend developer who builds fast, responsive web apps with clean UI hierarchy and zero-bloat HTML, CSS, and JavaScript.',
-      expRole: 'Web Development Intern',
-      expDate: 'Jun 2026 – Aug 2026',
-      expOrg: 'BrightPixel Studio',
-      expBullets: 'Rebuilt 4 landing pages with mobile-first CSS Grid, cutting average load time by 38%.\nCollaborated with designers to ship reusable UI components used across 3 client sites.\nFixed 15+ cross-browser layout bugs across Android Chrome and desktop Safari.',
-      projName: 'PulseCV — Interactive Resume Builder (HTML, CSS, JS)',
-      projDate: 'Dec 2026',
-      projBullets: 'Built and deployed a live, single-page resume builder on GitHub Pages with real-time preview.\nDesigned an ATS-readable print stylesheet that outputs a clean one-page PDF with selectable text.\nAdded instant theme switching and grouped skill sections to keep resumes scannable.',
-      skillCore: 'HTML5, CSS3, JavaScript (ES6+), Python',
-      skillTools: 'Git, GitHub Pages, Chrome DevTools, Figma',
-      skillWork: 'Responsive Design, UI Polish, ATS Formatting, Debugging',
-      eduDegree: 'B.Sc. Computer Science',
-      eduDate: '2027',
-      eduSchool: 'University of Mumbai'
-    };
-
     function renderBullets(text, targetUl) {
       targetUl.innerHTML = '';
-      const lines = text
+      text
         .split('\n')
         .map(line => line.replace(/^[-•*]\s*/, '').trim())
-        .filter(Boolean);
-
-      lines.forEach(line => {
-        const li = document.createElement('li');
-        li.textContent = line;
-        targetUl.appendChild(li);
-      });
+        .filter(Boolean)
+        .forEach(line => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          targetUl.appendChild(li);
+        });
     }
 
     function updatePreview() {
       el('outName').textContent = fields.name.value.trim() || 'Your Name';
       el('outRole').textContent = fields.role.value.trim() || 'Target Role';
 
-      // Contact line
-      const contactItems = [
+      const contact = [
         fields.email.value.trim(),
         fields.location.value.trim(),
         fields.github.value.trim(),
@@ -679,7 +686,6 @@
 
       const contactWrap = el('outContact');
       contactWrap.innerHTML = '';
-      contactItems.forEach(item => {
+      contact.forEach(item => {
         const span = document.createElement('span');
-        span.textContent = item;
-        contactWrap.app
+        span.textConte
